@@ -1,0 +1,1304 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JALQUEST — SAVE WATER · SAVE INDIA</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@300;400;500;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   ROOT + RESET
+══════════════════════════════════════════ */
+:root {
+  --bg:       #000000;
+  --bg1:      #080808;
+  --bg2:      #0e0e0e;
+  --bg3:      #141414;
+  --bg4:      #1a1a1a;
+  --cyan:     #00e5ff;
+  --cyan-dim: rgba(0,229,255,0.12);
+  --cyan-mid: rgba(0,229,255,0.35);
+  --magenta:  #e040fb;
+  --mag-dim:  rgba(224,64,251,0.12);
+  --green:    #00e676;
+  --grn-dim:  rgba(0,230,118,0.12);
+  --yellow:   #ffea00;
+  --ylw-dim:  rgba(255,234,0,0.12);
+  --red:      #ff1744;
+  --text:     #f0f0f0;
+  --text2:    #888;
+  --text3:    #444;
+  --border:   #222;
+  --border-c: rgba(0,229,255,0.25);
+  --mono:     'Space Mono', monospace;
+  --cond:     'Barlow Condensed', sans-serif;
+  --body:     'Barlow', sans-serif;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family: var(--body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* scanline texture */
+body::after {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:9000;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px);
+}
+
+/* ══════════════════════════════════════════
+   AUTH OVERLAY
+══════════════════════════════════════════ */
+#auth-overlay {
+  position:fixed; inset:0; z-index:500;
+  background:#000;
+  display:flex; align-items:center; justify-content:center;
+}
+#auth-overlay.hidden { display:none; }
+
+.auth-box {
+  background: var(--bg1);
+  border: 1px solid var(--border-c);
+  width: 100%; max-width: 400px;
+  padding: 40px 36px;
+  position: relative;
+  /* corner cuts */
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+}
+.auth-box::before {
+  content:'';
+  position:absolute; inset:0; pointer-events:none;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,229,255,0.06) 0%, transparent 70%);
+}
+
+.auth-logo {
+  font-family: var(--cond);
+  font-size: 2.4rem; font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+  text-align: center; margin-bottom: 4px;
+  text-transform: uppercase;
+}
+.auth-logo span { color: var(--text2); }
+.auth-tagline {
+  font-family: var(--mono);
+  font-size: 0.65rem; color: var(--text2);
+  text-align: center; letter-spacing: 0.15em;
+  text-transform: uppercase; margin-bottom: 32px;
+}
+
+.auth-tabs { display:flex; gap:0; margin-bottom:28px; border:1px solid var(--border); }
+.auth-tab {
+  flex:1; text-align:center; padding:10px 0;
+  cursor:pointer; font-family:var(--mono); font-size:0.72rem;
+  font-weight:700; color:var(--text2); letter-spacing:0.12em;
+  text-transform:uppercase; border:none; background:transparent;
+  transition:all 0.15s;
+}
+.auth-tab.active { background:var(--cyan); color:#000; }
+.auth-tab:hover:not(.active) { background:var(--bg3); color:var(--text); }
+
+.auth-form { display:flex; flex-direction:column; gap:14px; }
+.auth-form.hidden { display:none; }
+.auth-field { display:flex; flex-direction:column; gap:5px; }
+.auth-field label {
+  font-family:var(--mono); font-size:0.62rem;
+  color:var(--text2); letter-spacing:0.14em; text-transform:uppercase;
+}
+.auth-field input {
+  background:var(--bg3); border:1px solid var(--border);
+  padding:10px 14px; color:var(--text);
+  font-family:var(--mono); font-size:0.82rem;
+  outline:none; transition:border-color 0.15s;
+  border-radius:0;
+}
+.auth-field input:focus { border-color:var(--cyan); }
+.auth-field input::placeholder { color:var(--text3); }
+.auth-btn {
+  background:var(--cyan); color:#000; border:none; cursor:pointer;
+  padding:13px; font-family:var(--mono); font-weight:700;
+  font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+  transition:all 0.15s; margin-top:4px;
+}
+.auth-btn:hover { background:#fff; }
+.auth-btn:disabled { opacity:0.4; cursor:not-allowed; }
+.auth-error { color:var(--red); font-family:var(--mono); font-size:0.72rem; min-height:18px; letter-spacing:0.05em; }
+.auth-success { color:var(--green); font-family:var(--mono); font-size:0.72rem; min-height:18px; letter-spacing:0.05em; }
+
+/* ══════════════════════════════════════════
+   NAV
+══════════════════════════════════════════ */
+nav {
+  position:sticky; top:0; z-index:100;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 28px; height:52px;
+}
+.nav-logo {
+  font-family:var(--cond); font-size:1.5rem; font-weight:900;
+  letter-spacing:0.1em; text-transform:uppercase;
+  color:var(--cyan); display:flex; align-items:center; gap:10px;
+}
+.nav-logo-dot { width:8px; height:8px; background:var(--cyan); display:inline-block; }
+.nav-sep { color:var(--text3); font-family:var(--mono); font-size:0.7rem; margin:0 6px; }
+.nav-meta { font-family:var(--mono); font-size:0.62rem; color:var(--text2); letter-spacing:0.12em; text-transform:uppercase; display:flex; gap:18px; }
+
+.nav-tabs { display:flex; gap:0; border:1px solid var(--border); }
+.nav-tab {
+  padding:0 20px; height:30px; border:none; cursor:pointer;
+  font-family:var(--mono); font-size:0.68rem; font-weight:700;
+  letter-spacing:0.1em; text-transform:uppercase;
+  background:transparent; color:var(--text2); transition:all 0.15s;
+  border-right:1px solid var(--border);
+}
+.nav-tab:last-child { border-right:none; }
+.nav-tab.active { background:var(--cyan); color:#000; }
+.nav-tab:hover:not(.active) { background:var(--bg3); color:var(--text); }
+
+.nav-right { display:flex; align-items:center; gap:8px; }
+.xp-pill {
+  background:var(--ylw-dim); border:1px solid rgba(255,234,0,0.35);
+  color:var(--yellow); font-family:var(--mono); font-size:0.68rem;
+  font-weight:700; padding:5px 12px; letter-spacing:0.08em; text-transform:uppercase;
+  display:flex; align-items:center; gap:6px;
+}
+.streak-pill {
+  background:var(--mag-dim); border:1px solid rgba(224,64,251,0.35);
+  color:var(--magenta); font-family:var(--mono); font-size:0.68rem;
+  font-weight:700; padding:5px 12px; letter-spacing:0.08em; text-transform:uppercase;
+  display:flex; align-items:center; gap:6px;
+}
+.user-btn {
+  background:transparent; border:1px solid var(--border); color:var(--text2);
+  font-family:var(--mono); font-size:0.66rem; font-weight:700;
+  padding:5px 12px; cursor:pointer; transition:all 0.15s;
+  letter-spacing:0.08em; text-transform:uppercase;
+  display:flex; align-items:center; gap:6px;
+}
+.user-btn:hover { border-color:var(--cyan); color:var(--cyan); }
+.save-dot { width:6px; height:6px; background:var(--green); display:inline-block; opacity:0; transition:opacity 0.3s; }
+.save-dot.show { opacity:1; animation:blink 0.8s ease; }
+@keyframes blink { 0%,100%{opacity:0} 50%{opacity:1} }
+
+/* ══════════════════════════════════════════
+   PAGES
+══════════════════════════════════════════ */
+.page { display:none; position:relative; z-index:1; }
+.page.active { display:block; }
+
+/* ── HERO ── */
+.hero { padding:52px 28px 36px; max-width:900px; margin:0 auto; }
+.hero-eyebrow {
+  font-family:var(--mono); font-size:0.65rem; color:var(--cyan);
+  letter-spacing:0.2em; text-transform:uppercase; margin-bottom:14px;
+  display:flex; align-items:center; gap:10px;
+}
+.hero-eyebrow::before { content:''; display:block; width:32px; height:1px; background:var(--cyan); }
+.hero-title {
+  font-family:var(--cond); font-size:clamp(2.8rem,7vw,5.5rem);
+  font-weight:900; line-height:0.95; letter-spacing:-0.01em;
+  text-transform:uppercase; color:var(--text); margin-bottom:20px;
+}
+.hero-title em { font-style:normal; color:var(--cyan); }
+.hero-sub {
+  font-family:var(--body); font-size:0.95rem; color:var(--text2);
+  max-width:560px; line-height:1.65; font-weight:300;
+}
+
+/* ── LEVEL CARD ── */
+.level-card {
+  max-width:560px; margin:0 auto 32px;
+  background:var(--bg1); border:1px solid var(--border-c);
+  padding:18px 22px;
+}
+.level-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.level-title { font-family:var(--mono); font-size:0.75rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--cyan); }
+.level-xp { font-family:var(--mono); color:var(--yellow); font-size:0.72rem; letter-spacing:0.05em; }
+.xp-bar-bg { height:3px; background:var(--bg4); }
+.xp-bar-fill { height:100%; background:var(--cyan); transition:width 0.6s cubic-bezier(.4,0,.2,1); position:relative; }
+.xp-bar-fill::after { content:''; position:absolute; right:0; top:0; bottom:0; width:20px; background:linear-gradient(90deg,transparent,rgba(0,229,255,0.8)); animation:shimmer 1.5s infinite; }
+@keyframes shimmer { 0%,100%{opacity:0} 50%{opacity:1} }
+
+/* ── STATS ROW ── */
+.stats-row { display:flex; gap:1px; max-width:700px; margin:0 auto 36px; flex-wrap:wrap; padding:0 28px; background:var(--border); }
+.stat-card {
+  flex:1; min-width:130px; background:var(--bg1);
+  padding:18px 20px; animation:fadeUp 0.4s ease both;
+  border-bottom:2px solid transparent; transition:border-color 0.2s;
+}
+.stat-card:hover { border-color:var(--cyan); }
+.stat-card:nth-child(2){animation-delay:.07s} .stat-card:nth-child(3){animation-delay:.14s} .stat-card:nth-child(4){animation-delay:.21s}
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+.stat-icon { font-size:1.1rem; margin-bottom:10px; opacity:0.7; }
+.stat-val { font-family:var(--cond); font-size:2rem; font-weight:800; letter-spacing:-0.02em; line-height:1; }
+.stat-label { font-family:var(--mono); font-size:0.6rem; color:var(--text2); margin-top:5px; letter-spacing:0.12em; text-transform:uppercase; }
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-family:var(--mono); font-size:0.68rem; font-weight:700;
+  letter-spacing:0.2em; text-transform:uppercase; color:var(--text2);
+  margin-bottom:16px; display:flex; align-items:center; gap:12px;
+}
+.section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+.section-title span { color:var(--cyan); }
+
+/* ── TASKS GRID ── */
+.tasks-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1px; max-width:1000px; margin:0 auto 48px; padding:0 28px; background:var(--border); }
+.task-card {
+  background:var(--bg1); padding:20px; cursor:pointer;
+  transition:background 0.15s; position:relative; overflow:hidden;
+  animation:fadeUp 0.4s ease both;
+  border-left: 2px solid transparent;
+}
+.task-card:hover { background:var(--bg2); border-left-color:var(--cyan); }
+.task-card.done { background:var(--grn-dim); border-left-color:var(--green); }
+.task-card.done::after {
+  content:'// DONE'; position:absolute; top:14px; right:14px;
+  color:var(--green); font-family:var(--mono); font-size:0.62rem;
+  font-weight:700; letter-spacing:0.1em;
+}
+.task-top { display:flex; align-items:flex-start; gap:14px; }
+.task-emoji { font-size:1.6rem; opacity:0.85; flex-shrink:0; }
+.task-body { flex:1; }
+.task-name { font-family:var(--cond); font-size:1rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:5px; }
+.task-desc { font-family:var(--body); font-size:0.82rem; color:var(--text2); line-height:1.55; font-weight:300; }
+.task-footer { margin-top:16px; display:flex; align-items:center; gap:8px; }
+.task-xp {
+  border:1px solid rgba(255,234,0,0.3); color:var(--yellow);
+  font-family:var(--mono); font-size:0.65rem; font-weight:700;
+  padding:3px 10px; letter-spacing:0.08em; text-transform:uppercase;
+}
+.task-litres {
+  border:1px solid var(--border-c); color:var(--cyan);
+  font-family:var(--mono); font-size:0.65rem; font-weight:700;
+  padding:3px 10px; letter-spacing:0.08em; text-transform:uppercase;
+}
+.task-btn {
+  margin-left:auto; background:transparent; border:1px solid var(--border-c);
+  color:var(--cyan); cursor:pointer; font-family:var(--mono); font-weight:700;
+  font-size:0.65rem; padding:6px 14px; letter-spacing:0.1em; text-transform:uppercase;
+  transition:all 0.15s;
+}
+.task-btn:hover { background:var(--cyan); color:#000; }
+.task-btn:disabled { border-color:var(--border); color:var(--text3); cursor:not-allowed; background:transparent; }
+
+.section-wrap { max-width:1000px; margin:0 auto; padding:0 28px; }
+
+/* ── DAILY CARD ── */
+.daily-card {
+  background:var(--bg1); border:1px solid var(--border-c);
+  border-left:3px solid var(--cyan);
+  padding:24px 26px; margin-bottom:36px; position:relative; overflow:hidden;
+}
+.daily-card::before {
+  content:'';
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse 80% 100% at 0% 50%, rgba(0,229,255,0.05) 0%, transparent 60%);
+  pointer-events:none;
+}
+.daily-badge {
+  font-family:var(--mono); font-size:0.6rem; color:var(--cyan);
+  letter-spacing:0.2em; text-transform:uppercase; margin-bottom:10px; display:block;
+}
+.daily-title { font-family:var(--cond); font-size:1.6rem; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; color:var(--text); margin-bottom:8px; }
+.daily-desc { font-family:var(--body); color:var(--text2); font-size:0.88rem; margin-bottom:18px; line-height:1.55; font-weight:300; }
+.daily-footer { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.daily-xp {
+  border:1px solid rgba(255,234,0,0.3); color:var(--yellow);
+  font-family:var(--mono); font-size:0.72rem; font-weight:700;
+  padding:5px 14px; letter-spacing:0.08em; text-transform:uppercase;
+}
+.daily-timer { color:var(--text3); font-family:var(--mono); font-size:0.65rem; letter-spacing:0.06em; margin-left:auto; }
+.daily-btn {
+  background:var(--cyan); color:#000; font-weight:700; font-size:0.72rem;
+  border:none; cursor:pointer; padding:8px 20px;
+  font-family:var(--mono); letter-spacing:0.1em; text-transform:uppercase;
+  transition:all 0.15s;
+}
+.daily-btn:hover { background:#fff; }
+.daily-btn:disabled { opacity:0.4; cursor:not-allowed; background:var(--bg4); color:var(--text3); }
+
+/* ── SPIN ── */
+.spin-section { background:var(--bg1); border:1px solid var(--border); padding:28px; margin-bottom:36px; text-align:center; }
+#wheel-canvas { display:block; margin:16px auto; }
+.spin-btn {
+  background:var(--magenta); color:#000; border:none; cursor:pointer;
+  font-family:var(--mono); font-weight:700; font-size:0.8rem;
+  padding:11px 32px; letter-spacing:0.12em; text-transform:uppercase;
+  transition:all 0.15s; margin-top:4px;
+}
+.spin-btn:hover { background:#fff; }
+.spin-btn:disabled { background:var(--bg3); color:var(--text3); cursor:not-allowed; }
+#spin-result { margin-top:12px; font-family:var(--mono); font-weight:700; font-size:0.85rem; min-height:24px; color:var(--yellow); letter-spacing:0.06em; }
+
+/* ── BADGES ── */
+.badges-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:1px; max-width:1000px; margin:0 auto; padding:0 28px; background:var(--border); }
+.badge-card {
+  background:var(--bg1); padding:22px 16px; text-align:center;
+  transition:background 0.15s; animation:fadeUp 0.4s ease both;
+  border-bottom:2px solid transparent;
+}
+.badge-card.earned { border-bottom-color:var(--yellow); background:var(--ylw-dim); }
+.badge-card.locked { opacity:0.3; filter:grayscale(1); }
+.badge-emoji { font-size:2.2rem; margin-bottom:10px; }
+.badge-name { font-family:var(--cond); font-size:0.95rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px; }
+.badge-desc { font-family:var(--body); font-size:0.75rem; color:var(--text2); line-height:1.4; font-weight:300; }
+.badge-req { margin-top:8px; font-family:var(--mono); font-size:0.65rem; color:var(--yellow); letter-spacing:0.08em; text-transform:uppercase; }
+
+/* ── LEADERBOARD ── */
+.leaderboard-wrap { max-width:640px; margin:0 auto; padding:0 28px; }
+.streak-info {
+  background:var(--bg1); border:1px solid var(--border);
+  border-left:3px solid var(--magenta);
+  padding:20px 24px; display:flex; align-items:center; gap:28px; flex-wrap:wrap; margin-bottom:24px;
+}
+.streak-big { font-family:var(--cond); font-size:3.5rem; font-weight:900; color:var(--magenta); line-height:1; letter-spacing:-0.02em; }
+.streak-label { font-family:var(--mono); font-size:0.6rem; color:var(--text2); letter-spacing:0.15em; text-transform:uppercase; margin-top:4px; }
+
+.lb-entry {
+  background:var(--bg1); border:1px solid var(--border);
+  padding:14px 20px; display:flex; align-items:center; gap:16px;
+  margin-bottom:1px; transition:background 0.15s; animation:fadeUp 0.3s ease both;
+  border-left:2px solid transparent;
+}
+.lb-entry.you { border-left-color:var(--cyan); background:var(--cyan-dim); }
+.lb-entry:hover { background:var(--bg2); }
+.lb-rank { font-family:var(--mono); font-size:0.72rem; font-weight:700; width:36px; text-align:center; letter-spacing:0.05em; }
+.lb-rank.gold{color:var(--yellow)} .lb-rank.silver{color:#aaa} .lb-rank.bronze{color:#cd7f32}
+.lb-avatar { font-size:1.6rem; }
+.lb-info { flex:1; }
+.lb-name { font-family:var(--cond); font-size:1rem; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; }
+.lb-city { font-family:var(--mono); font-size:0.62rem; color:var(--text2); margin-top:2px; letter-spacing:0.06em; }
+.lb-xp { font-family:var(--cond); font-size:1.2rem; font-weight:800; color:var(--yellow); letter-spacing:-0.01em; }
+
+/* ── STATS PAGE ── */
+.stats-page { max-width:1100px; margin:0 auto; padding:0 28px 48px; }
+.stats-page .section-title { margin-top:36px; }
+.sector-chart-wrap {
+  display:flex; gap:0; align-items:stretch; flex-wrap:wrap;
+  background:var(--bg1); border:1px solid var(--border);
+}
+#sector-canvas-wrap { flex:0 0 240px; padding:28px; border-right:1px solid var(--border); display:flex; align-items:center; justify-content:center; }
+.sector-legend { flex:1; min-width:200px; padding:20px 28px; }
+.legend-item { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.legend-item:last-child { border-bottom:none; }
+.legend-dot { width:10px; height:10px; flex-shrink:0; }
+.legend-label { flex:1; font-family:var(--body); font-size:0.88rem; font-weight:400; color:var(--text2); }
+.legend-pct { font-family:var(--cond); font-size:1.4rem; font-weight:800; letter-spacing:-0.01em; }
+
+.city-bars { margin-top:8px; }
+.city-row { display:flex; align-items:center; gap:14px; margin-bottom:8px; animation:fadeUp 0.4s ease both; }
+.city-name { width:100px; font-family:var(--mono); font-size:0.65rem; color:var(--text2); letter-spacing:0.06em; text-transform:uppercase; flex-shrink:0; }
+.city-bar-bg { flex:1; height:22px; background:var(--bg3); }
+.city-bar-fill { height:100%; display:flex; align-items:center; padding-left:10px; font-family:var(--mono); font-size:0.62rem; font-weight:700; color:rgba(0,0,0,0.7); transition:width 1s cubic-bezier(.4,0,.2,1); min-width:40px; }
+.city-lpcd { width:70px; text-align:right; font-family:var(--cond); font-weight:700; font-size:0.9rem; color:var(--cyan); }
+
+#trend-canvas { display:block; width:100%; max-width:700px; margin:0 auto; }
+
+.facts-carousel {
+  background:var(--bg1); border:1px solid var(--border);
+  border-left:3px solid var(--magenta);
+  padding:28px; position:relative; overflow:hidden; min-height:110px;
+}
+.fact-text { font-family:var(--body); font-size:0.95rem; line-height:1.7; color:var(--text); font-weight:300; min-height:60px; }
+.fact-nav { margin-top:16px; display:flex; gap:6px; align-items:center; }
+.fact-dot { width:6px; height:6px; background:var(--border); cursor:pointer; transition:all 0.2s; }
+.fact-dot.active { background:var(--magenta); }
+
+.impact-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:1px; background:var(--border); }
+.impact-card { background:var(--bg1); padding:24px 20px; }
+.impact-val { font-family:var(--cond); font-size:2.2rem; font-weight:900; letter-spacing:-0.02em; }
+.impact-label { font-family:var(--mono); font-size:0.6rem; color:var(--text2); margin-top:5px; letter-spacing:0.12em; text-transform:uppercase; }
+
+/* ── CALENDAR ── */
+.calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; max-width:380px; }
+.cal-day { aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:0.68rem; font-weight:700; background:var(--bg2); color:var(--text3); }
+.cal-day.active { background:var(--green); color:#000; }
+.cal-day.today { outline:1px solid var(--cyan); color:var(--cyan); }
+.cal-day.header { background:transparent; font-size:0.6rem; color:var(--text3); }
+
+/* ── TOAST ── */
+#toast {
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px);
+  background:var(--bg2); border:1px solid var(--green); color:var(--text);
+  padding:12px 22px; font-family:var(--mono); font-weight:700; font-size:0.75rem;
+  z-index:999; box-shadow:0 0 24px rgba(0,230,118,0.2);
+  transition:transform 0.35s cubic-bezier(.4,0,.2,1); letter-spacing:0.06em; white-space:nowrap;
+}
+#toast.show { transform:translateX(-50%) translateY(0); }
+
+.xp-popup {
+  position:fixed; pointer-events:none; z-index:9999;
+  font-family:var(--cond); font-weight:900; font-size:1.4rem;
+  color:var(--yellow); letter-spacing:0.04em; text-transform:uppercase;
+  animation:popUp 1.2s ease forwards;
+}
+@keyframes popUp { 0%{opacity:1;transform:translateY(0)} 60%{opacity:1;transform:translateY(-44px)} 100%{opacity:0;transform:translateY(-70px)} }
+
+.page-header { padding:40px 28px 24px; max-width:1000px; margin:0 auto; }
+
+
+/* ── SHARE + TRANSLATOR TOOLS ── */
+.tool-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1px; background:var(--border); margin-bottom:36px; }
+.tool-panel { background:var(--bg1); padding:22px; min-height:220px; border-left:2px solid transparent; }
+.tool-panel:hover { border-left-color:var(--cyan); }
+.tool-kicker { font-family:var(--mono); font-size:0.62rem; color:var(--cyan); letter-spacing:0.16em; text-transform:uppercase; margin-bottom:12px; }
+.tool-title { font-family:var(--cond); font-size:1.45rem; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:10px; }
+.tool-copy { font-size:0.82rem; line-height:1.55; color:var(--text2); font-weight:300; margin-bottom:16px; }
+.tool-input, .tool-textarea { width:100%; background:var(--bg3); border:1px solid var(--border); color:var(--text); font-family:var(--mono); font-size:0.72rem; padding:10px 12px; outline:none; border-radius:0; }
+.tool-input:focus, .tool-textarea:focus { border-color:var(--cyan); }
+.tool-textarea { min-height:86px; resize:vertical; line-height:1.5; }
+.tool-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.tool-btn { background:transparent; border:1px solid var(--border-c); color:var(--cyan); cursor:pointer; font-family:var(--mono); font-size:0.62rem; font-weight:700; padding:7px 10px; letter-spacing:0.09em; text-transform:uppercase; }
+.tool-btn:hover { background:var(--cyan); color:#000; }
+.qr-box { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.qr-box img { width:132px; height:132px; background:#fff; padding:8px; border:1px solid var(--border-c); image-rendering:pixelated; }
+.qr-note { font-family:var(--mono); font-size:0.62rem; color:var(--text3); line-height:1.55; max-width:260px; }
+.translator-output { margin-top:12px; min-height:76px; background:var(--bg); border:1px solid var(--border); padding:12px; font-family:var(--body); font-size:0.92rem; line-height:1.65; color:var(--text); white-space:pre-wrap; }
+.translator-output strong { color:var(--cyan); font-family:var(--mono); font-size:0.68rem; letter-spacing:0.08em; }
+.storage-note { font-family:var(--mono); color:var(--green); font-size:0.62rem; letter-spacing:0.08em; text-transform:uppercase; margin-top:12px; }
+.voice-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.voice-chip { border:1px solid rgba(224,64,251,0.35); color:var(--magenta); font-family:var(--mono); font-size:0.6rem; font-weight:700; padding:6px 9px; letter-spacing:0.08em; text-transform:uppercase; background:var(--mag-dim); }
+.voice-select { flex:1; min-width:150px; background:var(--bg3); border:1px solid var(--border); color:var(--text); font-family:var(--mono); font-size:0.66rem; padding:7px 9px; outline:none; border-radius:0; }
+.voice-select:focus { border-color:var(--magenta); }
+.speech-status { font-family:var(--mono); color:var(--text3); font-size:0.62rem; letter-spacing:0.08em; text-transform:uppercase; margin-top:8px; min-height:16px; }
+/* responsive */
+@media(max-width:640px){
+  nav{padding:0 14px;height:48px;}
+  .nav-tab{padding:0 12px;font-size:0.6rem;}
+  .nav-meta{display:none;}
+  .tasks-grid{padding:0 14px;}
+  .section-wrap{padding:0 14px;}
+  .stats-row{padding:0 14px;}
+  .sector-chart-wrap{flex-direction:column;}
+  #sector-canvas-wrap{border-right:none;border-bottom:1px solid var(--border);}
+  .xp-pill,.streak-pill{font-size:0.62rem;padding:4px 9px;}
+  .auth-box{padding:28px 20px;margin:14px;}
+  .hero{padding:32px 14px 24px;}
+  .hero-title{font-size:2.6rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH OVERLAY -->
+<div id="auth-overlay">
+  <div class="auth-box">
+    <div class="auth-logo">JAL<span>QUEST</span></div>
+    <div class="auth-tagline">SAVE WATER · SAVE INDIA · EARN XP</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">// SIGN_IN</button>
+      <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">// CREATE_ACCOUNT</button>
+    </div>
+    <div class="auth-form" id="form-login">
+      <div class="auth-field">
+        <label>USERNAME</label>
+        <input type="text" id="login-user" placeholder="your_username" autocomplete="username" />
+      </div>
+      <div class="auth-field">
+        <label>PASSWORD</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <div class="auth-error" id="login-error"></div>
+      <button class="auth-btn" id="login-btn" onclick="doLogin()">EXECUTE LOGIN →</button>
+    </div>
+    <div class="auth-form hidden" id="form-signup">
+      <div class="auth-field">
+        <label>USERNAME</label>
+        <input type="text" id="signup-user" placeholder="choose_username" autocomplete="username" />
+      </div>
+      <div class="auth-field">
+        <label>DISPLAY NAME</label>
+        <input type="text" id="signup-display" placeholder="Your Name" />
+      </div>
+      <div class="auth-field">
+        <label>CITY</label>
+        <input type="text" id="signup-city" placeholder="Mumbai, Delhi…" />
+      </div>
+      <div class="auth-field">
+        <label>PASSWORD</label>
+        <input type="password" id="signup-pass" placeholder="min 6 chars" autocomplete="new-password" />
+      </div>
+      <div class="auth-error" id="signup-error"></div>
+      <div class="auth-success" id="signup-success"></div>
+      <button class="auth-btn" id="signup-btn" onclick="doSignup()">INIT ACCOUNT →</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span class="nav-logo-dot"></span>JALQUEST
+  </div>
+  <div class="nav-meta">
+    <span>WATER</span><span class="nav-sep">·</span>
+    <span>XP</span><span class="nav-sep">·</span>
+    <span>INDIA</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home',event)">HOME</button>
+    <button class="nav-tab" onclick="showPage('badges',event)">BADGES</button>
+    <button class="nav-tab" onclick="showPage('leaderboard',event)">RANKINGS</button>
+    <button class="nav-tab" onclick="showPage('stats',event)">STATS</button>
+  </div>
+  <div class="nav-right">
+    <div class="xp-pill">XP&nbsp;<span id="nav-xp">0</span></div>
+    <div class="streak-pill">STREAK&nbsp;<span id="nav-streak">0</span></div>
+    <button class="user-btn" id="user-btn" onclick="doLogout()">
+      <span id="nav-username">—</span>&nbsp;/&nbsp;OUT
+      <span class="save-dot" id="save-dot"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-eyebrow">WATER CRISIS TRACKER</div>
+    <div class="hero-title">INDIA'S WATER<br>IS <em>RUNNING OUT.</em></div>
+    <p class="hero-sub">India has 18% of the world's population but only 4% of its freshwater. Complete daily missions, save litres, earn XP — and become a Water Guardian.</p>
+  </div>
+
+  <div class="level-card" style="max-width:560px;margin:0 auto 28px">
+    <div class="level-header">
+      <div class="level-title" id="level-name">WATER NOVICE</div>
+      <div class="level-xp"><span id="level-xp">0</span> / <span id="level-max">200</span> XP</div>
+    </div>
+    <div class="xp-bar-bg"><div class="xp-bar-fill" id="xp-bar" style="width:0%"></div></div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-val" id="stat-xp">0</div><div class="stat-label">Total XP</div></div>
+    <div class="stat-card"><div class="stat-icon">💧</div><div class="stat-val" id="stat-litres">0 L</div><div class="stat-label">Litres Saved</div></div>
+    <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-val" id="stat-streak">0</div><div class="stat-label">Day Streak</div></div>
+    <div class="stat-card"><div class="stat-icon">✓</div><div class="stat-val" id="stat-tasks">0</div><div class="stat-label">Tasks Done</div></div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-title"><span>01</span> DAILY CHALLENGE</div>
+    <div class="daily-card">
+      <span class="daily-badge">// TODAY'S MISSION</span>
+      <div class="daily-title" id="daily-title">LOADING...</div>
+      <div class="daily-desc" id="daily-desc"></div>
+      <div class="daily-footer">
+        <div class="daily-xp" id="daily-xp">+50 XP</div>
+        <button class="daily-btn" id="daily-btn" onclick="completeDaily()">MARK COMPLETE</button>
+        <div class="daily-timer" id="daily-timer"></div>
+      </div>
+    </div>
+
+    <div class="section-title"><span>02</span> BONUS SPIN</div>
+    <div class="spin-section">
+      <div style="font-family:var(--mono);font-size:0.65rem;color:var(--text2);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px">// ONE SPIN AVAILABLE PER DAY</div>
+      <canvas id="wheel-canvas" width="220" height="220"></canvas>
+      <div><button class="spin-btn" id="spin-btn" onclick="spinWheel()">EXECUTE SPIN</button></div>
+      <div id="spin-result"></div>
+    </div>
+
+    <div class="section-title"><span>03</span> WATER-SAVING MISSIONS</div>
+  </div>
+
+  <div class="tasks-grid" id="tasks-grid"></div>
+
+
+  <div class="section-wrap">
+    <div class="section-title"><span>04</span> SHARE + HINDI ASSISTANT</div>
+    <div class="tool-grid">
+      <div class="tool-panel">
+        <div class="tool-kicker">// QR REDIRECT</div>
+        <div class="tool-title">Share JalQuest</div>
+        <p class="tool-copy">Scan the code to open this website. For public sharing, paste the final hosted website URL below and regenerate the QR.</p>
+        <div class="qr-box">
+          <img id="site-qr" alt="QR code for JalQuest website" />
+          <div style="flex:1;min-width:180px">
+            <input class="tool-input" id="qr-url" type="url" />
+            <div class="tool-actions">
+              <button class="tool-btn" onclick="refreshQR()">Refresh QR</button>
+              <button class="tool-btn" onclick="copyShareURL()">Copy URL</button>
+            </div>
+            <div class="qr-note" id="qr-note"></div>
+          </div>
+        </div>
+        <div class="storage-note">Accounts and progress save in this browser automatically.</div>
+      </div>
+      <div class="tool-panel">
+        <div class="tool-kicker">// AI HINDI TRANSLATOR</div>
+        <div class="tool-title">Water Hindi Assistant</div>
+        <p class="tool-copy">Translate JalQuest missions, facts, badges, and water-saving tips into clear Hindi.</p>
+        <textarea class="tool-textarea" id="translator-input" placeholder="Type or paste website text here..."></textarea>
+        <div class="tool-actions">
+          <button class="tool-btn" onclick="translateAssistant()">Translate</button>
+          <button class="tool-btn" onclick="translateDailyMission()">Today's Mission</button>
+          <button class="tool-btn" onclick="translateRandomFact()">Water Fact</button>
+          <button class="tool-btn" onclick="speakHindiAssistant()">Speak Hindi</button>
+          <button class="tool-btn" onclick="stopHindiSpeech()">Stop Voice</button>
+          <button class="tool-btn" onclick="clearTranslator()">Clear</button>
+        </div>
+        <div class="voice-row">
+          <span class="voice-chip">JARVIS-HI MODE</span>
+          <select class="voice-select" id="voice-select" onchange="rememberVoiceChoice()"></select>
+        </div>
+        <div class="speech-status" id="speech-status">Voice ready when your browser provides speech synthesis.</div>
+        <div class="translator-output" id="translator-output"><strong>READY</strong> Hindi translation will appear here.</div>
+      </div>
+    </div>
+  </div>
+  <div class="section-wrap" style="margin-top:0">
+    <div class="section-title"><span>05</span> WEEKLY STREAK</div>
+    <div class="calendar-grid" id="calendar-grid"></div>
+  </div>
+</div>
+
+<!-- BADGES PAGE -->
+<div id="page-badges" class="page">
+  <div class="page-header">
+    <div class="section-title"><span>ACHIEVEMENTS</span></div>
+    <div style="font-family:var(--mono);color:var(--text2);font-size:0.7rem;letter-spacing:0.08em;margin-top:4px">// COMPLETE MISSIONS AND HIT MILESTONES TO UNLOCK</div>
+  </div>
+  <div class="badges-grid" id="badges-grid"></div>
+</div>
+
+<!-- LEADERBOARD PAGE -->
+<div id="page-leaderboard" class="page">
+  <div class="page-header">
+    <div class="section-title"><span>COMMUNITY RANKINGS</span></div>
+    <div style="font-family:var(--mono);color:var(--text2);font-size:0.7rem;letter-spacing:0.08em;margin-top:4px">// INDIA'S TOP WATER SAVERS · THIS WEEK</div>
+  </div>
+  <div class="leaderboard-wrap">
+    <div class="streak-info">
+      <div>
+        <div class="streak-big" id="lb-streak">0</div>
+        <div class="streak-label">CURRENT STREAK</div>
+      </div>
+      <div style="flex:1">
+        <div style="font-family:var(--cond);font-weight:800;font-size:1.3rem;text-transform:uppercase;letter-spacing:0.03em" id="lb-rank-text">RANK —</div>
+        <div style="font-family:var(--mono);font-size:0.65rem;color:var(--text2);margin-top:5px;letter-spacing:0.06em">KEEP GOING. EVERY DROP COUNTS.</div>
+      </div>
+    </div>
+    <div id="leaderboard-list"></div>
+  </div>
+</div>
+
+<!-- STATS PAGE -->
+<div id="page-stats" class="page">
+  <div class="stats-page">
+    <div class="section-title" style="margin-top:28px"><span>WATER USAGE</span> BY SECTOR — INDIA</div>
+    <div class="sector-chart-wrap">
+      <div id="sector-canvas-wrap"><canvas id="sector-canvas" width="220" height="220"></canvas></div>
+      <div class="sector-legend" id="sector-legend"></div>
+    </div>
+
+    <div class="section-title"><span>CITY-WISE</span> CONSUMPTION (LPCD)</div>
+    <div style="font-family:var(--mono);font-size:0.65rem;color:var(--text2);margin-bottom:16px;letter-spacing:0.06em">// LITRES PER CAPITA PER DAY · WHO RECOMMENDS 50–100 LPCD</div>
+    <div class="city-bars" id="city-bars"></div>
+
+    <div class="section-title"><span>GROUNDWATER</span> DEPLETION TREND</div>
+    <div style="background:var(--bg1);border:1px solid var(--border);padding:24px">
+      <canvas id="trend-canvas" height="200"></canvas>
+    </div>
+
+    <div class="section-title"><span>DATA</span> FEED</div>
+    <div class="facts-carousel">
+      <div class="fact-text" id="fact-text"></div>
+      <div class="fact-nav" id="fact-nav"></div>
+    </div>
+
+    <div class="section-title"><span>YOUR</span> PERSONAL IMPACT</div>
+    <div class="impact-grid" id="impact-grid"></div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════
+   CONSTANTS
+══════════════════════ */
+const LEVELS = [
+  {name:'WATER NOVICE',min:0,max:200},{name:'DROP SAVER',min:200,max:500},
+  {name:'STREAM KEEPER',min:500,max:900},{name:'RIVER GUARDIAN',min:900,max:1500},
+  {name:'LAKE DEFENDER',min:1500,max:2400},{name:'HYDRO HERO',min:2400,max:4000},
+  {name:'WATER LEGEND',min:4000,max:99999},
+];
+const TASKS = [
+  {id:'t1',emoji:'🚿',name:'Shorter Showers',desc:'Cut your shower to under 5 minutes today. Each minute saved = 12 litres spared.',xp:30,litres:60},
+  {id:'t2',emoji:'🚰',name:'Fix That Drip',desc:'Check all taps for leaks. A single dripping tap wastes 11,000 litres per year!',xp:40,litres:30},
+  {id:'t3',emoji:'🫙',name:'Bucket Bath Day',desc:'Use a bucket instead of a shower. Average bucket bath: 15–20 L vs 60–80 L for a shower.',xp:50,litres:60},
+  {id:'t4',emoji:'🌱',name:'Smart Watering',desc:'Water plants in morning or evening — not afternoon. Reduces evaporation by 30%.',xp:25,litres:15},
+  {id:'t5',emoji:'🧹',name:'Dry Car Wash',desc:'Use a damp cloth instead of a hose. A hose-wash uses 150–200 litres!',xp:45,litres:180},
+  {id:'t6',emoji:'♻️',name:'Reuse Rinse Water',desc:'Collect veggie/fruit washing water and use it to water plants.',xp:20,litres:10},
+  {id:'t7',emoji:'🍽️',name:'Full Load Only',desc:'Only run dishwasher/washing machine when fully loaded. Saves 30–50 litres per load.',xp:35,litres:40},
+  {id:'t8',emoji:'🪣',name:'Rainwater Collection',desc:'Set up a vessel to collect rainwater during monsoon for gardening or flushing.',xp:60,litres:100},
+  {id:'t9',emoji:'🥣',name:'Thaw Smart',desc:'Defrost frozen food in the fridge instead of under running water.',xp:15,litres:20},
+  {id:'t10',emoji:'🦷',name:'Tap Off Brushing',desc:'Turn the tap off while brushing teeth. An open tap wastes 6 litres per minute.',xp:20,litres:12},
+  {id:'t11',emoji:'🚽',name:'Half-Flush Hero',desc:'Use the half-flush option. Full flush uses 9L, half uses 4.5L.',xp:25,litres:20},
+  {id:'t12',emoji:'📢',name:'Spread Awareness',desc:'Share one water-saving tip on social media or tell a family member today.',xp:35,litres:0},
+];
+const DAILY_CHALLENGES = [
+  {title:'ZERO-WASTE COOKING DAY',desc:'Use collected water for all plant watering today. Cook with minimum water. Track what you save!',xp:60,litres:50},
+  {title:'1-MINUTE SHOWER CHALLENGE',desc:"Take the shortest shower of your life — 60 seconds only! That's under 12 litres.",xp:70,litres:70},
+  {title:'LEAK AUDIT DAY',desc:'Inspect every tap, pipe joint, and toilet in your home for leaks. Fix or report them.',xp:55,litres:30},
+  {title:'NO BOTTLED WATER DAY',desc:'Drink only filtered tap water today — avoid single-use plastic bottles.',xp:50,litres:10},
+  {title:'WATER DIARY CHALLENGE',desc:'Log every time you use water today. Awareness is the first step to reduction!',xp:45,litres:20},
+  {title:'GREY WATER EXPERIMENT',desc:'Reuse water from washing rice, lentils, or vegetables for watering plants.',xp:55,litres:40},
+  {title:'TEACH SOMEONE DAY',desc:'Explain water stress to a child or elderly family member and do one task together.',xp:60,litres:0},
+];
+const SPIN_PRIZES = [
+  {label:'+20 XP',xp:20,litres:0,color:'#1a3a4a'},{label:'+50 XP',xp:50,litres:0,color:'#003344'},
+  {label:'+30 L',xp:15,litres:30,color:'#001a2a'},{label:'+10 XP',xp:10,litres:0,color:'#002233'},
+  {label:'+100 L',xp:25,litres:100,color:'#003322'},{label:'+75 XP',xp:75,litres:0,color:'#332200'},
+  {label:'+5 L',xp:5,litres:5,color:'#0a0a0a'},{label:'BONUS 2×',xp:40,litres:40,color:'#330011'},
+];
+const BADGES = [
+  {id:'b1',emoji:'🌱',name:'First Drop',desc:'Complete your first task',req:'1 task',threshold:1,type:'tasks'},
+  {id:'b2',emoji:'💧',name:'Drop Collector',desc:'Complete 5 tasks',req:'5 tasks',threshold:5,type:'tasks'},
+  {id:'b3',emoji:'🌊',name:'Wave Maker',desc:'Complete 10 tasks',req:'10 tasks',threshold:10,type:'tasks'},
+  {id:'b4',emoji:'🔥',name:'Hot Streak',desc:'3-day streak',req:'3 days',threshold:3,type:'streak'},
+  {id:'b5',emoji:'⚡',name:'XP Hunter',desc:'Earn 200 XP',req:'200 XP',threshold:200,type:'xp'},
+  {id:'b6',emoji:'💎',name:'Hydro Hero',desc:'Earn 1000 XP',req:'1000 XP',threshold:1000,type:'xp'},
+  {id:'b7',emoji:'🪣',name:'Big Saver',desc:'Save 500 litres',req:'500 L',threshold:500,type:'litres'},
+  {id:'b8',emoji:'🌍',name:'Water Legend',desc:'Save 2000 litres',req:'2000 L',threshold:2000,type:'litres'},
+  {id:'b9',emoji:'🏆',name:'Champion',desc:'7-day streak',req:'7 days',threshold:7,type:'streak'},
+  {id:'b10',emoji:'🎯',name:'Mission Master',desc:'Complete all 12 tasks',req:'All tasks',threshold:12,type:'tasks'},
+  {id:'b11',emoji:'🎲',name:'Lucky Spin',desc:'Use the bonus spin',req:'1 spin',threshold:1,type:'spin'},
+  {id:'b12',emoji:'📣',name:'Advocate',desc:'Complete awareness task',req:'Task t12',threshold:'t12',type:'specific'},
+];
+const SECTORS=[{label:'Agriculture',pct:89,color:'#00e5ff'},{label:'Industry',pct:6,color:'#e040fb'},{label:'Domestic',pct:5,color:'#00e676'}];
+const CITIES=[
+  {name:'Delhi',lpcd:168,color:'#ff1744'},{name:'Mumbai',lpcd:200,color:'#ff6d00'},
+  {name:'Bengaluru',lpcd:110,color:'#ffea00'},{name:'Chennai',lpcd:82,color:'#00e676'},
+  {name:'Hyderabad',lpcd:135,color:'#00e5ff'},{name:'Kolkata',lpcd:190,color:'#e040fb'},
+  {name:'Pune',lpcd:145,color:'#00b0ff'},{name:'Ahmedabad',lpcd:95,color:'#69f0ae'},
+  {name:'Jaipur',lpcd:72,color:'#ea80fc'},{name:'Lucknow',lpcd:118,color:'#80d8ff'},
+  {name:'Surat',lpcd:103,color:'#ffd740'},{name:'Nagpur',lpcd:127,color:'#ff80ab'},
+];
+const FACTS=[
+  "🚨 India is the world's largest user of groundwater, extracting over 251 km³ per year — more than 25% of global extraction.",
+  "🌾 Agriculture accounts for 89% of India's water use, yet 40–50% of irrigation water is lost to inefficient flood irrigation methods.",
+  "🏙️ Over 600 million Indians face high to extreme water stress. 21 major cities are projected to run out of groundwater by 2030.",
+  "💦 The average Indian uses only 135 litres per day, but significant inefficiencies mean effective consumption is much higher.",
+  "🌧️ India receives 4,000 billion cubic metres of rain annually, yet captures only 8% of it due to lack of infrastructure.",
+  "🔬 In India, 70% of surface water is classified as polluted, making already scarce resources even less usable.",
+  "👶 Waterborne diseases kill over 1.5 lakh people in India every year. Clean water access is a life-and-death issue.",
+  "🌡️ By 2050, climate change could reduce per-capita water availability in India by 40%, worsening the crisis dramatically.",
+];
+
+/* ══════════════════════
+   AUTH & STORAGE
+══════════════════════ */
+let currentUser=null, state=null;
+
+async function sha256(str){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function defaultState(){return{xp:0,litres:0,streak:0,tasksTotal:0,completedTasks:[],dailyDone:false,dailyDate:'',spinDone:false,spinDate:'',lastVisit:''};}
+
+const STORE_PREFIX='jalquest_persistent_v1:';
+function storeKey(k){return STORE_PREFIX+k;}
+async function durableSet(k,v){
+  try{localStorage.setItem(storeKey(k),v);}catch(e){}
+  try{if(window.storage&&window.storage.set)await window.storage.set(k,v);}catch(e){}
+}
+async function durableGet(k){
+  try{const local=localStorage.getItem(storeKey(k));if(local!==null)return local;}catch(e){}
+  try{if(window.storage&&window.storage.get){const r=await window.storage.get(k);return r?r.value:null;}}catch(e){}
+  return null;
+}
+async function saveState(){
+  if(!currentUser)return;
+  await durableSet('user_state:'+currentUser.username,JSON.stringify(state));
+  flashSaveDot();
+}
+async function loadState(u){try{const r=await durableGet('user_state:'+u);return r?JSON.parse(r):null;}catch(e){return null;}}
+async function saveProfile(p){await durableSet('user_profile:'+p.username,JSON.stringify(p));}
+async function loadProfile(u){try{const r=await durableGet('user_profile:'+u);return r?JSON.parse(r):null;}catch(e){return null;}}
+
+function rememberSession(u){try{localStorage.setItem(storeKey('jq_session'),u);}catch(e){}}
+function clearSession(){try{localStorage.removeItem(storeKey('jq_session'));}catch(e){}}
+function getSession(){try{return localStorage.getItem(storeKey('jq_session'));}catch(e){return null;}}
+function flashSaveDot(){const d=document.getElementById('save-dot');d.classList.remove('show');void d.offsetWidth;d.classList.add('show');setTimeout(()=>d.classList.remove('show'),1200);}
+
+/* AUTH UI */
+function switchAuthTab(tab){
+  document.getElementById('tab-login').classList.toggle('active',tab==='login');
+  document.getElementById('tab-signup').classList.toggle('active',tab==='signup');
+  document.getElementById('form-login').classList.toggle('hidden',tab!=='login');
+  document.getElementById('form-signup').classList.toggle('hidden',tab!=='signup');
+  document.getElementById('login-error').textContent='';
+  document.getElementById('signup-error').textContent='';
+  document.getElementById('signup-success').textContent='';
+}
+
+async function doLogin(){
+  const username=document.getElementById('login-user').value.trim().toLowerCase();
+  const password=document.getElementById('login-pass').value;
+  const errEl=document.getElementById('login-error'),btn=document.getElementById('login-btn');
+  errEl.textContent='';
+  if(!username||!password){errEl.textContent='// ERR: FILL ALL FIELDS';return;}
+  btn.disabled=true;btn.textContent='AUTHENTICATING…';
+  try{
+    const profile=await loadProfile(username);
+    if(!profile){errEl.textContent='// ERR: USER NOT FOUND';btn.disabled=false;btn.textContent='EXECUTE LOGIN →';return;}
+    const hash=await sha256(password);
+    if(hash!==profile.passwordHash){errEl.textContent='// ERR: INCORRECT PASSWORD';btn.disabled=false;btn.textContent='EXECUTE LOGIN →';return;}
+    await loginSuccess(profile);
+  }catch(e){errEl.textContent='// ERR: UNKNOWN ERROR';btn.disabled=false;btn.textContent='EXECUTE LOGIN →';}
+}
+
+async function doSignup(){
+  const username=document.getElementById('signup-user').value.trim().toLowerCase();
+  const displayName=document.getElementById('signup-display').value.trim();
+  const city=document.getElementById('signup-city').value.trim();
+  const password=document.getElementById('signup-pass').value;
+  const errEl=document.getElementById('signup-error'),okEl=document.getElementById('signup-success'),btn=document.getElementById('signup-btn');
+  errEl.textContent='';okEl.textContent='';
+  if(!username||!displayName||!password){errEl.textContent='// ERR: MISSING REQUIRED FIELDS';return;}
+  if(!/^[a-z0-9_]{3,20}$/.test(username)){errEl.textContent='// ERR: 3–20 CHARS, ALPHANUMERIC + _';return;}
+  if(password.length<6){errEl.textContent='// ERR: PASSWORD MIN 6 CHARS';return;}
+  btn.disabled=true;btn.textContent='INITIALISING…';
+  try{
+    const existing=await loadProfile(username);
+    if(existing){errEl.textContent='// ERR: USERNAME TAKEN';btn.disabled=false;btn.textContent='INIT ACCOUNT →';return;}
+    const hash=await sha256(password);
+    const profile={username,displayName:displayName||username,city:city||'India',passwordHash:hash,createdAt:Date.now()};
+    await saveProfile(profile);
+    okEl.textContent='// OK: ACCOUNT CREATED. SIGNING IN…';
+    setTimeout(()=>loginSuccess(profile),800);
+  }catch(e){errEl.textContent='// ERR: UNKNOWN ERROR';btn.disabled=false;btn.textContent='INIT ACCOUNT →';}
+}
+
+async function loginSuccess(profile){
+  currentUser=profile;
+  rememberSession(profile.username);
+  const saved=await loadState(profile.username);
+  state=saved||defaultState();
+  const today=new Date().toDateString();
+  if(state.dailyDate!==today){state.dailyDone=false;state.dailyDate=today;}
+  if(state.spinDate!==today){state.spinDone=false;state.spinDate=today;}
+  if(state.lastVisit){
+    const diff=Math.floor((Date.now()-new Date(state.lastVisit))/86400000);
+    if(diff===1)state.streak++;else if(diff>1)state.streak=1;
+  }else{state.streak=Math.max(state.streak,1);}
+  state.lastVisit=new Date().toISOString();
+  await saveState();
+  document.getElementById('auth-overlay').classList.add('hidden');
+  document.getElementById('nav-username').textContent=profile.displayName.toUpperCase();
+  renderAll();buildCalendar();buildWheel();buildFacts();
+  renderSectorChart();renderCityBars();renderTrendChart();renderImpactCards();
+  updateDailyChallenge();startDailyTimer();
+}
+
+async function doLogout(){
+  if(!confirm('SIGN OUT?'))return;
+  await saveState();
+  currentUser=null;state=null;clearSession();
+  document.getElementById('auth-overlay').classList.remove('hidden');
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+  document.getElementById('login-error').textContent='';
+  document.getElementById('login-btn').disabled=false;
+  document.getElementById('login-btn').textContent='EXECUTE LOGIN →';
+  switchAuthTab('login');
+}
+
+async function tryAutoLogin(){
+  const username=getSession();if(!username)return false;
+  try{const profile=await loadProfile(username);if(profile){await loginSuccess(profile);return true;}}catch(e){}
+  clearSession();return false;
+}
+
+/* ══════════════════════
+   GAME
+══════════════════════ */
+function getLevel(xp){return LEVELS.find(l=>xp>=l.min&&xp<l.max)||LEVELS[LEVELS.length-1];}
+function renderAll(){updateNav();updateLevelBar();updateStatCards();renderTasks();renderBadges();renderLeaderboard();}
+
+function updateNav(){
+  document.getElementById('nav-xp').textContent=state.xp;
+  document.getElementById('nav-streak').textContent=state.streak;
+}
+function updateLevelBar(){
+  const lv=getLevel(state.xp);
+  document.getElementById('level-name').textContent=lv.name;
+  document.getElementById('level-xp').textContent=state.xp;
+  document.getElementById('level-max').textContent=lv.max;
+  const pct=Math.min(100,((state.xp-lv.min)/(lv.max-lv.min))*100);
+  document.getElementById('xp-bar').style.width=pct+'%';
+}
+function updateStatCards(){
+  document.getElementById('stat-xp').textContent=state.xp;
+  document.getElementById('stat-litres').textContent=state.litres+'L';
+  document.getElementById('stat-streak').textContent=state.streak;
+  document.getElementById('stat-tasks').textContent=state.tasksTotal;
+  document.getElementById('lb-streak').textContent=state.streak;
+  document.getElementById('lb-rank-text').textContent='RANK '+getMyRank();
+}
+function getMyRank(){
+  let rank=1;const my=state.xp;
+  [3420,2980,2650,2310,2100,1850,1600,900,780].forEach(x=>{if(x>my)rank++;});
+  return '#'+rank;
+}
+
+function renderTasks(){
+  const grid=document.getElementById('tasks-grid');grid.innerHTML='';
+  TASKS.forEach((t,i)=>{
+    const done=state.completedTasks.includes(t.id);
+    const d=document.createElement('div');d.className='task-card'+(done?' done':'');d.style.animationDelay=(i*0.04)+'s';
+    d.innerHTML=`<div class="task-top"><div class="task-emoji">${t.emoji}</div><div class="task-body"><div class="task-name">${t.name}</div><div class="task-desc">${t.desc}</div></div></div>
+    <div class="task-footer"><div class="task-xp">+${t.xp} XP</div>${t.litres?`<div class="task-litres">💧 ${t.litres}L</div>`:''}<button class="task-btn" onclick="completeTask('${t.id}',${t.xp},${t.litres})" ${done?'disabled':''}>${done?'// DONE':'COMPLETE'}</button></div>`;
+    grid.appendChild(d);
+  });
+}
+
+async function completeTask(id,xp,litres){
+  if(!state||state.completedTasks.includes(id))return;
+  state.completedTasks.push(id);state.xp+=xp;state.litres+=litres;state.tasksTotal++;
+  await saveState();renderTasks();updateStatCards();updateLevelBar();checkBadges();
+  showToast(`// +${xp} XP`+(litres?` · ${litres}L SAVED`:''));
+  updateNav();renderImpactCards();
+}
+
+function updateDailyChallenge(){
+  const ch=DAILY_CHALLENGES[new Date().getDay()%DAILY_CHALLENGES.length];
+  document.getElementById('daily-title').textContent=ch.title;
+  document.getElementById('daily-desc').textContent=ch.desc;
+  document.getElementById('daily-xp').textContent='+'+ch.xp+' XP';
+  const btn=document.getElementById('daily-btn');
+  if(state.dailyDone){btn.textContent='// COMPLETED';btn.disabled=true;}
+  else{btn.textContent='MARK COMPLETE';btn.disabled=false;}
+  window._dailyCh=ch;
+}
+async function completeDaily(){
+  if(state.dailyDone)return;
+  state.dailyDone=true;const ch=window._dailyCh;
+  state.xp+=ch.xp;state.litres+=ch.litres||0;state.tasksTotal++;
+  await saveState();
+  document.getElementById('daily-btn').textContent='// COMPLETED';
+  document.getElementById('daily-btn').disabled=true;
+  updateStatCards();updateLevelBar();updateNav();checkBadges();renderImpactCards();
+  showToast(`// DAILY COMPLETE · +${ch.xp} XP`);
+}
+function startDailyTimer(){
+  function tick(){
+    const now=new Date(),mid=new Date(now);mid.setHours(24,0,0,0);
+    const d=mid-now,h=Math.floor(d/3600000),m=Math.floor((d%3600000)/60000),s=Math.floor((d%60000)/1000);
+    document.getElementById('daily-timer').textContent=`RESETS ${h}H ${m}M ${s}S`;
+  }
+  tick();setInterval(tick,1000);
+}
+
+let wheelAngle=0,isSpinning=false;
+function buildWheel(){drawWheel(document.getElementById('wheel-canvas'),0);}
+function drawWheel(c,angle){
+  const ctx=c.getContext('2d'),cx=110,cy=110,r=96,slices=SPIN_PRIZES.length,arc=(2*Math.PI)/slices;
+  ctx.clearRect(0,0,220,220);
+  // outer ring
+  ctx.beginPath();ctx.arc(cx,cy,r+8,0,2*Math.PI);ctx.fillStyle='#111';ctx.fill();
+  ctx.strokeStyle='#00e5ff';ctx.lineWidth=1;ctx.stroke();
+  for(let i=0;i<slices;i++){
+    const s=angle+i*arc,e=s+arc;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,s,e);ctx.closePath();
+    ctx.fillStyle=SPIN_PRIZES[i].color;ctx.fill();
+    ctx.strokeStyle='rgba(0,229,255,0.2)';ctx.lineWidth=1;ctx.stroke();
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(s+arc/2);
+    ctx.textAlign='right';ctx.fillStyle='#00e5ff';ctx.font='bold 10px "Space Mono",monospace';
+    ctx.fillText(SPIN_PRIZES[i].label,r-8,4);ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(cx,cy,12,0,2*Math.PI);ctx.fillStyle='#000';ctx.fill();ctx.strokeStyle='#00e5ff';ctx.lineWidth=1;ctx.stroke();
+  // pointer
+  ctx.beginPath();ctx.moveTo(cx+r+2,cy);ctx.lineTo(cx+r+16,cy-7);ctx.lineTo(cx+r+16,cy+7);ctx.closePath();ctx.fillStyle='#00e5ff';ctx.fill();
+}
+async function spinWheel(){
+  if(isSpinning||state.spinDone)return;
+  isSpinning=true;document.getElementById('spin-btn').disabled=true;document.getElementById('spin-result').textContent='';
+  const c=document.getElementById('wheel-canvas');
+  const tA=wheelAngle+(5+Math.random()*5)*2*Math.PI+Math.random()*2*Math.PI;
+  const dur=3000,start=performance.now(),sA=wheelAngle;
+  function anim(now){
+    const p=Math.min(1,(now-start)/dur),e=1-Math.pow(1-p,4);
+    wheelAngle=sA+(tA-sA)*e;drawWheel(c,wheelAngle);
+    if(p<1){requestAnimationFrame(anim);}
+    else{
+      isSpinning=false;
+      const arc=(2*Math.PI)/SPIN_PRIZES.length;
+      const n=((2*Math.PI)-(wheelAngle%(2*Math.PI)))%(2*Math.PI);
+      const prize=SPIN_PRIZES[Math.floor(n/arc)%SPIN_PRIZES.length];
+      state.xp+=prize.xp;state.litres+=prize.litres;state.spinDone=true;state.tasksTotal++;
+      saveState();
+      document.getElementById('spin-result').textContent=`// WON: ${prize.label}`;
+      document.getElementById('spin-btn').textContent='// SPUN TODAY';
+      updateStatCards();updateLevelBar();updateNav();checkBadges();renderImpactCards();
+      showToast(`// SPIN BONUS: ${prize.label}`);
+    }
+  }
+  requestAnimationFrame(anim);
+}
+
+function buildCalendar(){
+  const grid=document.getElementById('calendar-grid');grid.innerHTML='';
+  ['S','M','T','W','T','F','S'].forEach(d=>{const el=document.createElement('div');el.className='cal-day header';el.textContent=d;grid.appendChild(el);});
+  const today=new Date();
+  for(let i=6;i>=0;i--){
+    const d=new Date(today);d.setDate(today.getDate()-i);
+    const el=document.createElement('div');
+    el.className='cal-day'+(i===0?' today':'')+(i<state.streak?' active':'');
+    el.textContent=d.getDate();grid.appendChild(el);
+  }
+}
+
+function checkBadges(){renderBadges();}
+function isBadgeEarned(b){
+  if(b.type==='tasks')return state.tasksTotal>=b.threshold;
+  if(b.type==='streak')return state.streak>=b.threshold;
+  if(b.type==='xp')return state.xp>=b.threshold;
+  if(b.type==='litres')return state.litres>=b.threshold;
+  if(b.type==='spin')return state.spinDone;
+  if(b.type==='specific')return state.completedTasks.includes(b.threshold);
+  return false;
+}
+function renderBadges(){
+  if(!state)return;
+  const grid=document.getElementById('badges-grid');grid.innerHTML='';
+  BADGES.forEach((b,i)=>{
+    const earned=isBadgeEarned(b),d=document.createElement('div');
+    d.className='badge-card'+(earned?' earned':' locked');d.style.animationDelay=(i*0.05)+'s';
+    d.innerHTML=`<div class="badge-emoji">${b.emoji}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div><div class="badge-req">${earned?'// UNLOCKED':b.req}</div>`;
+    grid.appendChild(d);
+  });
+}
+
+function renderLeaderboard(){
+  if(!state)return;
+  const fakeUsers=[
+    {name:'PRIYA SHARMA',city:'MUMBAI',xp:3420,avatar:'👩'},{name:'ARJUN MEHTA',city:'BENGALURU',xp:2980,avatar:'👨'},
+    {name:'KAVYA NAIR',city:'CHENNAI',xp:2650,avatar:'👩'},{name:'RAHUL SINGH',city:'DELHI',xp:2310,avatar:'🧑'},
+    {name:'ANANYA IYER',city:'HYDERABAD',xp:2100,avatar:'👩'},{name:'VIKRAM PATEL',city:'AHMEDABAD',xp:1850,avatar:'👨'},
+    {name:'DEEPIKA RAO',city:'PUNE',xp:1600,avatar:'👩'},{name:'MANISH JOSHI',city:'JAIPUR',xp:900,avatar:'👨'},
+    {name:'SNEHA PILLAI',city:'KOCHI',xp:780,avatar:'👩'},
+  ];
+  const me={name:(currentUser?currentUser.displayName:'YOU').toUpperCase(),city:(currentUser?currentUser.city:'—').toUpperCase(),xp:state.xp,avatar:'⭐',isYou:true};
+  const all=[...fakeUsers,me].sort((a,b)=>b.xp-a.xp);
+  const list=document.getElementById('leaderboard-list');list.innerHTML='';
+  all.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='lb-entry'+(p.isYou?' you':'');
+    const rc=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const ri=i===0?'#01':i===1?'#02':i===2?'#03':('#'+(i+1).toString().padStart(2,'0'));
+    d.innerHTML=`<div class="lb-rank ${rc}">${ri}</div><div class="lb-avatar">${p.avatar}</div><div class="lb-info"><div class="lb-name">${p.isYou?'[ YOU ] '+p.name:p.name}</div><div class="lb-city">${p.city}</div></div><div class="lb-xp">${p.xp.toLocaleString()}&thinsp;XP</div>`;
+    list.appendChild(d);
+  });
+  const myRank=all.findIndex(p=>p.isYou)+1;
+  document.getElementById('lb-rank-text').textContent=`RANK #${myRank} OF ${all.length}`;
+}
+
+function renderSectorChart(){
+  const c=document.getElementById('sector-canvas'),ctx=c.getContext('2d');
+  const cx=110,cy=110,r=90,ir=48;ctx.clearRect(0,0,220,220);let a=-Math.PI/2;
+  SECTORS.forEach(s=>{
+    const sw=(s.pct/100)*2*Math.PI;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a,a+sw);ctx.closePath();
+    ctx.fillStyle=s.color;ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.stroke();a+=sw;
+  });
+  ctx.beginPath();ctx.arc(cx,cy,ir,0,2*Math.PI);ctx.fillStyle='#0e0e0e';ctx.fill();
+  ctx.fillStyle='#888';ctx.font='700 10px "Space Mono",monospace';ctx.textAlign='center';
+  ctx.fillText('INDIA',cx,cy-4);ctx.fillText('WATER',cx,cy+10);
+
+  const leg=document.getElementById('sector-legend');leg.innerHTML='';
+  SECTORS.forEach(s=>{leg.innerHTML+=`<div class="legend-item"><div class="legend-dot" style="background:${s.color}"></div><div class="legend-label">${s.label}</div><div class="legend-pct" style="color:${s.color}">${s.pct}%</div></div>`;});
+}
+function renderCityBars(){
+  const max=Math.max(...CITIES.map(c=>c.lpcd));
+  const container=document.getElementById('city-bars');container.innerHTML='';
+  CITIES.forEach((c,i)=>{
+    const pct=(c.lpcd/max)*100,row=document.createElement('div');row.className='city-row';row.style.animationDelay=(i*0.05)+'s';
+    row.innerHTML=`<div class="city-name">${c.name.toUpperCase()}</div><div class="city-bar-bg"><div class="city-bar-fill" style="width:0%;background:${c.color}" data-w="${pct}">${c.lpcd>160?'HIGH':c.lpcd<100?'LOW':''}</div></div><div class="city-lpcd">${c.lpcd}</div>`;
+    container.appendChild(row);
+  });
+  setTimeout(()=>{document.querySelectorAll('.city-bar-fill').forEach(el=>{el.style.transition='width 1s cubic-bezier(.4,0,.2,1)';el.style.width=el.dataset.w+'%';});},100);
+}
+function renderTrendChart(){
+  const c=document.getElementById('trend-canvas'),W=c.parentElement.clientWidth-48||640;
+  c.width=W;c.height=200;const ctx=c.getContext('2d');
+  const years=[1990,1995,2000,2005,2010,2015,2020,2025],values=[52,55,60,65,72,78,85,91];
+  const pad={l:46,r:16,t:16,b:36},cw=W-pad.l-pad.r,ch=200-pad.t-pad.b;
+  ctx.clearRect(0,0,W,200);
+  for(let i=0;i<=4;i++){
+    const y=pad.t+(i/4)*ch;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.strokeStyle='#1a1a1a';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='#444';ctx.font='10px "Space Mono",monospace';ctx.textAlign='right';
+    ctx.fillText(Math.round(100-(i/4)*60)+'%',pad.l-6,y+4);
+  }
+  ctx.beginPath();values.forEach((v,i)=>{const x=pad.l+(i/(years.length-1))*cw,y=pad.t+((100-v)/100)*ch;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.strokeStyle='#ff1744';ctx.lineWidth=2;ctx.stroke();
+  ctx.lineTo(pad.l+cw,pad.t+ch);ctx.lineTo(pad.l,pad.t+ch);ctx.closePath();
+  const g=ctx.createLinearGradient(0,pad.t,0,pad.t+ch);g.addColorStop(0,'rgba(255,23,68,0.25)');g.addColorStop(1,'transparent');
+  ctx.fillStyle=g;ctx.fill();
+  values.forEach((v,i)=>{
+    const x=pad.l+(i/(years.length-1))*cw,y=pad.t+((100-v)/100)*ch;
+    ctx.beginPath();ctx.rect(x-3,y-3,6,6);ctx.fillStyle='#ff1744';ctx.fill();
+    ctx.fillStyle='#666';ctx.font='9px "Space Mono",monospace';ctx.textAlign='center';ctx.fillText(years[i],x,pad.t+ch+16);
+    ctx.fillStyle='#ff1744';ctx.fillText(v+'%',x,y-9);
+  });
+  ctx.fillStyle='#333';ctx.font='10px "Space Mono",monospace';ctx.textAlign='center';
+  ctx.fillText('% OF RENEWABLE FRESHWATER USED',W/2,198);
+}
+
+let factIdx=0;
+function buildFacts(){
+  updateFact();
+  const nav=document.getElementById('fact-nav');nav.innerHTML='';
+  FACTS.forEach((_,i)=>{const d=document.createElement('div');d.className='fact-dot'+(i===0?' active':'');d.onclick=()=>{factIdx=i;updateFact();};nav.appendChild(d);});
+  setInterval(()=>{factIdx=(factIdx+1)%FACTS.length;updateFact();},5000);
+}
+function updateFact(){
+  document.getElementById('fact-text').textContent=FACTS[factIdx];
+  document.querySelectorAll('.fact-dot').forEach((d,i)=>d.classList.toggle('active',i===factIdx));
+}
+function renderImpactCards(){
+  if(!state)return;
+  const trees=Math.floor(state.litres/50),showers=Math.floor(state.litres/60),co2=(state.litres*0.0003).toFixed(2);
+  const grid=document.getElementById('impact-grid');if(!grid)return;
+  const cards=[
+    {val:state.litres+'L',label:'TOTAL LITRES SAVED',color:'var(--cyan)'},
+    {val:trees,label:'TREES WORTH OF WATER',color:'var(--green)'},
+    {val:showers,label:'SHOWERS EQUIVALENT',color:'var(--yellow)'},
+    {val:co2+'kg',label:'CO₂ EQUIVALENT SAVED',color:'var(--magenta)'},
+  ];
+  grid.innerHTML=cards.map(c=>`<div class="impact-card"><div class="impact-val" style="color:${c.color}">${c.val}</div><div class="impact-label">${c.label}</div></div>`).join('');
+}
+
+
+/* SHARE QR + HINDI TRANSLATOR */
+function getShareURL(){return document.getElementById('qr-url').value.trim()||location.href;}
+function refreshQR(){
+  const input=document.getElementById('qr-url');if(!input)return;
+  if(!input.value)input.value=location.href;
+  const url=input.value.trim();
+  document.getElementById('site-qr').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data='+encodeURIComponent(url);
+  document.getElementById('qr-note').textContent=url.startsWith('http://127.0.0.1')||url.startsWith('http://localhost')?'This preview URL works on this laptop. Use a hosted URL for everyone else.':'QR redirects to the URL shown above.';
+}
+async function copyShareURL(){
+  const url=getShareURL();
+  try{await navigator.clipboard.writeText(url);showToast('// SHARE URL COPIED');}
+  catch(e){showToast('// COPY FAILED: SELECT URL MANUALLY');}
+}
+const HINDI_EXACT={
+  'Shorter Showers':'छोटे शावर','Fix That Drip':'लीक ठीक करें','Bucket Bath Day':'बाल्टी स्नान दिवस','Smart Watering':'समझदारी से पौधों को पानी दें','Dry Car Wash':'बिना पाइप कार साफ करें','Reuse Rinse Water':'धोने का पानी दोबारा इस्तेमाल करें','Full Load Only':'मशीन पूरी भरने पर ही चलाएं','Rainwater Collection':'वर्षा जल संग्रह','Thaw Smart':'समझदारी से डीफ्रॉस्ट करें','Tap Off Brushing':'ब्रश करते समय नल बंद रखें','Half-Flush Hero':'हाफ-फ्लश हीरो','Spread Awareness':'जागरूकता फैलाएं','WATER NOVICE':'जल नवसिखिया','DROP SAVER':'बूंद बचाने वाला','STREAM KEEPER':'धारा रक्षक','RIVER GUARDIAN':'नदी संरक्षक','LAKE DEFENDER':'झील रक्षक','HYDRO HERO':'जल हीरो','WATER LEGEND':'जल दिग्गज'
+};
+const HINDI_SPECIAL={
+  'ZERO-WASTE COOKING DAY':'शून्य-बर्बादी खाना पकाने का दिन','Use collected water for all plant watering today. Cook with minimum water. Track what you save!':'आज पौधों को पानी देने के लिए इकट्ठा किया हुआ पानी इस्तेमाल करें। खाना कम से कम पानी में पकाएं और अपनी बचत नोट करें।',
+  '1-MINUTE SHOWER CHALLENGE':'एक मिनट शावर चुनौती','Take the shortest shower of your life — 60 seconds only! That\'s under 12 litres.':'आज केवल 60 सेकंड का शावर लें। इससे पानी का उपयोग लगभग 12 लीटर से कम रहेगा।',
+  'LEAK AUDIT DAY':'लीक जांच दिवस','Inspect every tap, pipe joint, and toilet in your home for leaks. Fix or report them.':'घर के हर नल, पाइप-जोड़ और टॉयलेट में लीक जांचें। लीक मिले तो उसे ठीक करें या रिपोर्ट करें।',
+  'NO BOTTLED WATER DAY':'बोतलबंद पानी से दूरी दिवस','Drink only filtered tap water today — avoid single-use plastic bottles.':'आज केवल फ़िल्टर किया हुआ नल का पानी पिएं और सिंगल-यूज़ प्लास्टिक बोतलों से बचें।',
+  'WATER DIARY CHALLENGE':'जल डायरी चुनौती','Log every time you use water today. Awareness is the first step to reduction!':'आज हर बार पानी इस्तेमाल करने पर उसे नोट करें। जागरूकता ही पानी की खपत घटाने का पहला कदम है।',
+  'GREY WATER EXPERIMENT':'ग्रे-वॉटर प्रयोग','Reuse water from washing rice, lentils, or vegetables for watering plants.':'चावल, दाल या सब्ज़ियां धोने का पानी पौधों में दोबारा इस्तेमाल करें।',
+  'TEACH SOMEONE DAY':'किसी को सिखाने का दिन','Explain water stress to a child or elderly family member and do one task together.':'किसी बच्चे या बुज़ुर्ग परिवार सदस्य को जल संकट समझाएं और एक पानी-बचत कार्य साथ में करें।',
+  'Cut your shower to under 5 minutes today. Each minute saved = 12 litres spared.':'आज शावर 5 मिनट से कम रखें। हर बचा हुआ मिनट लगभग 12 लीटर पानी बचाता है।',
+  'Check all taps for leaks. A single dripping tap wastes 11,000 litres per year!':'सभी नलों में लीक जांचें। एक टपकता नल साल में लगभग 11,000 लीटर पानी बर्बाद कर सकता है।',
+  'Use a bucket instead of a shower. Average bucket bath: 15–20 L vs 60–80 L for a shower.':'शावर की जगह बाल्टी का उपयोग करें। बाल्टी स्नान में लगभग 15-20 लीटर लगता है, जबकि शावर में 60-80 लीटर।',
+  'Water plants in morning or evening — not afternoon. Reduces evaporation by 30%.':'पौधों को दोपहर में नहीं, सुबह या शाम पानी दें। इससे वाष्पीकरण लगभग 30% कम होता है।',
+  'Use a damp cloth instead of a hose. A hose-wash uses 150–200 litres!':'पाइप की जगह गीले कपड़े से सफाई करें। पाइप से कार धोने में 150-200 लीटर पानी लग सकता है।',
+  'Collect veggie/fruit washing water and use it to water plants.':'सब्ज़ी या फल धोने का पानी इकट्ठा करके पौधों में इस्तेमाल करें।',
+  'Only run dishwasher/washing machine when fully loaded. Saves 30–50 litres per load.':'डिशवॉशर या वॉशिंग मशीन पूरी भरने पर ही चलाएं। हर लोड में 30-50 लीटर तक पानी बच सकता है।',
+  'Set up a vessel to collect rainwater during monsoon for gardening or flushing.':'मानसून में वर्षा जल इकट्ठा करने के लिए बर्तन रखें और उसे बागवानी या फ्लश में इस्तेमाल करें।',
+  'Defrost frozen food in the fridge instead of under running water.':'जमे हुए भोजन को बहते पानी के नीचे नहीं, फ्रिज में डीफ्रॉस्ट करें।',
+  'Turn the tap off while brushing teeth. An open tap wastes 6 litres per minute.':'दांत साफ करते समय नल बंद रखें। खुला नल प्रति मिनट लगभग 6 लीटर पानी बर्बाद करता है।',
+  'Use the half-flush option. Full flush uses 9L, half uses 4.5L.':'हाफ-फ्लश विकल्प का उपयोग करें। फुल फ्लश में 9 लीटर और हाफ फ्लश में लगभग 4.5 लीटर लगता है।',
+  'Share one water-saving tip on social media or tell a family member today.':'आज सोशल मीडिया पर या परिवार में किसी को एक पानी-बचत टिप बताएं।'
+};const HINDI_PHRASES=[[/India/gi,'भारत'],[/water/gi,'पानी'],[/freshwater/gi,'मीठा पानी'],[/groundwater/gi,'भूजल'],[/rainwater/gi,'वर्षा जल'],[/litres?/gi,'लीटर'],[/save/gi,'बचाएं'],[/saved/gi,'बचाया'],[/complete/gi,'पूरा करें'],[/mission/gi,'मिशन'],[/challenge/gi,'चुनौती'],[/daily/gi,'दैनिक'],[/streak/gi,'लगातार दिन'],[/tasks?/gi,'कार्य'],[/shower/gi,'शावर'],[/tap/gi,'नल'],[/leak/gi,'लीक'],[/drip/gi,'टपकना'],[/bucket/gi,'बाल्टी'],[/plants?/gi,'पौधे'],[/morning/gi,'सुबह'],[/evening/gi,'शाम'],[/irrigation/gi,'सिंचाई'],[/agriculture/gi,'कृषि'],[/industry/gi,'उद्योग'],[/domestic/gi,'घरेलू'],[/city/gi,'शहर'],[/stress/gi,'संकट'],[/polluted/gi,'प्रदूषित'],[/reuse/gi,'दोबारा इस्तेमाल करें'],[/awareness/gi,'जागरूकता'],[/brushing/gi,'ब्रश करते समय'],[/flush/gi,'फ्लश'],[/shorter/gi,'कम समय का'],[/smart/gi,'समझदार'],[/collect/gi,'इकट्ठा करें'],[/turn off/gi,'बंद करें'],[/running water/gi,'बहता पानी'],[/per day/gi,'प्रति दिन'],[/per year/gi,'प्रति वर्ष']];
+function hindiTranslateText(text){
+  const trimmed=(text||'').trim();
+  if(!trimmed)return 'कृपया वेबसाइट का कोई वाक्य, मिशन या पानी बचाने की टिप लिखें।';
+  if(HINDI_EXACT[trimmed]||HINDI_SPECIAL[trimmed])return HINDI_EXACT[trimmed]||HINDI_SPECIAL[trimmed];
+  const task=TASKS.find(t=>trimmed.toLowerCase().includes(t.name.toLowerCase()));
+  if(task)return `${HINDI_EXACT[task.name]||task.name}: ${hindiTranslateText(task.desc)} (${task.litres} लीटर बचत, ${task.xp} XP)`;
+  const daily=DAILY_CHALLENGES.find(ch=>trimmed.toLowerCase().includes(ch.title.toLowerCase()));
+  if(daily)return `${daily.title}: ${hindiTranslateText(daily.desc)} (${daily.litres} लीटर बचत, ${daily.xp} XP)`;
+  let out=trimmed;HINDI_PHRASES.forEach(([pattern,replace])=>{out=out.replace(pattern,replace);});return out;
+}
+function translateAssistant(){document.getElementById('translator-output').innerHTML='<strong>HINDI</strong> '+hindiTranslateText(document.getElementById('translator-input').value);}
+function translateDailyMission(){const ch=window._dailyCh||DAILY_CHALLENGES[new Date().getDay()%DAILY_CHALLENGES.length];document.getElementById('translator-input').value=ch.title+' — '+ch.desc;document.getElementById('translator-output').innerHTML='<strong>HINDI</strong> '+hindiTranslateText(ch.title)+' — '+hindiTranslateText(ch.desc);}
+function translateRandomFact(){const fact=FACTS[Math.floor(Math.random()*FACTS.length)];document.getElementById('translator-input').value=fact;document.getElementById('translator-output').innerHTML='<strong>HINDI</strong> '+hindiTranslateText(fact);}
+function clearTranslator(){document.getElementById('translator-input').value='';document.getElementById('translator-output').innerHTML='<strong>READY</strong> Hindi translation will appear here.';}
+function getTranslatorPlainText(){
+  const out=document.getElementById('translator-output');
+  return (out?out.textContent:'').replace(/^HINDI\s*/i,'').replace(/^READY\s*/i,'').trim();
+}
+function populateHindiVoices(){
+  const select=document.getElementById('voice-select');if(!select||!('speechSynthesis' in window))return;
+  const voices=speechSynthesis.getVoices();
+  const hindi=voices.filter(v=>/hi|Hindi|हिन्दी|हिंदी/i.test(v.lang+' '+v.name));
+  const fallback=voices.filter(v=>/en-IN|India|Indian/i.test(v.lang+' '+v.name));
+  const chosen=hindi.length?hindi:fallback.length?fallback:voices;
+  select.innerHTML='';
+  chosen.forEach((v,i)=>{const opt=document.createElement('option');opt.value=v.name;opt.textContent=(hindi.includes(v)?'HI ':'')+v.name+' · '+v.lang;select.appendChild(opt);});
+  const saved=localStorage.getItem(storeKey('jarvis_hindi_voice'));
+  if(saved&&chosen.some(v=>v.name===saved))select.value=saved;
+  const status=document.getElementById('speech-status');
+  if(status)status.textContent=chosen.length?'Voice engine loaded. Hindi voice preferred.':'No browser voices found yet.';
+}
+function rememberVoiceChoice(){
+  const select=document.getElementById('voice-select');
+  if(select&&select.value)localStorage.setItem(storeKey('jarvis_hindi_voice'),select.value);
+}
+function speakHindiAssistant(){
+  if(!('speechSynthesis' in window)){showToast('// VOICE NOT SUPPORTED');return;}
+  let text=getTranslatorPlainText();
+  if(!text||text==='Hindi translation will appear here.'){translateAssistant();text=getTranslatorPlainText();}
+  if(!text){showToast('// ADD TEXT TO TRANSLATE FIRST');return;}
+  speechSynthesis.cancel();
+  populateHindiVoices();
+  const utterance=new SpeechSynthesisUtterance(text);
+  const voices=speechSynthesis.getVoices();
+  const selected=document.getElementById('voice-select')?.value;
+  utterance.voice=voices.find(v=>v.name===selected)||voices.find(v=>/^hi/i.test(v.lang))||voices.find(v=>/India|Indian|Hindi/i.test(v.name+' '+v.lang))||null;
+  utterance.lang=utterance.voice?.lang||'hi-IN';
+  utterance.rate=0.88;
+  utterance.pitch=0.72;
+  utterance.volume=1;
+  const status=document.getElementById('speech-status');
+  utterance.onstart=()=>{if(status)status.textContent='Jarvis Hindi voice speaking...';};
+  utterance.onend=()=>{if(status)status.textContent='Voice ready.';};
+  utterance.onerror=()=>{if(status)status.textContent='Voice failed. Try another voice.';};
+  speechSynthesis.speak(utterance);
+}
+function stopHindiSpeech(){
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  const status=document.getElementById('speech-status');if(status)status.textContent='Voice stopped.';
+}
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=populateHindiVoices;setTimeout(populateHindiVoices,250);}
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);
+}
+function showPage(name,e){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(e&&e.target)e.target.classList.add('active');
+  if(name==='stats'){setTimeout(renderCityBars,100);setTimeout(renderTrendChart,100);}
+  if(name==='leaderboard')renderLeaderboard();
+  if(name==='badges')renderBadges();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  if(!document.getElementById('form-login').classList.contains('hidden'))doLogin();
+  else doSignup();
+});
+
+// BOOT
+(async()=>{
+  renderSectorChart();renderCityBars();buildFacts();refreshQR();populateHindiVoices();
+  await tryAutoLogin();
+})();
+</script>
+</body>
+</html>
